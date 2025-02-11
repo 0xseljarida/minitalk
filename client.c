@@ -1,6 +1,7 @@
 #include <signal.h>
 #include <unistd.h>
-#include "libft/libft.h"
+#include "Libft/libft.h"
+
 char	*put_binary(int	num)
 {
 	int	i;
@@ -11,6 +12,11 @@ char	*put_binary(int	num)
 	while (i < 8)
 		bin[i++] = '0';
 	i = 0;
+	if (num < 0)
+	{
+		bin[7] = '1';
+		num = 128 + num;
+	}
 	while (num)
 	{
 		bin[i] = num % 2 + '0';
@@ -20,7 +26,7 @@ char	*put_binary(int	num)
 	return bin;
 }
 
-char	*string_to_binary(char *str)
+char	*handler(char *str)
 {
 	int	i;
 	char	*bin_string;
@@ -35,20 +41,23 @@ char	*string_to_binary(char *str)
 	}
 	return bin_string;
 }
-
-#include<stdio.h>
+#include <stdio.h>
 int	main(int ac, char **av)
 {
-	int	pid;
-	char	*bin;
-	int	i;
+	struct sigaction	sa;
+	int					pid;
+	int					i;
 
-	i = 0;
-	bin = string_to_binary(av[2]);
+	if (ac != 3)
+		return (printf("./<file.exe> <PID> <string> !!!!!!\n"));
+	sa.sa_sigaction = handler;
+	sa.sa_flags = SA_SIGINFO;
+	sigemptyset(&sa.sa_mask);
 	pid = ft_atoi(av[1]);
-	while(bin[i])
+	i = 0;
+	while(av[2][i])
 	{
-		if (bin[i] == '0')
+		if (3)
 		{
 			kill(pid, SIGUSR1);
 		}

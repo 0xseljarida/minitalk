@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "libft/libft.h"
+#include "Libft/libft.h"
 #include <signal.h>
 char	byte_to_char(char *byte)
 {
@@ -9,14 +9,14 @@ char	byte_to_char(char *byte)
 	int	pow;
 	char	character;
 
-	i = 0;
+	i = 7;
 	pow = 1;
 	character = 0;
-	while (i < 8)
+	while (i)
 	{
 		character += (byte[i] - '0') * pow;
 		pow = pow * 2;
-		i++;
+		i--;
 	}
 	return (character);
 }
