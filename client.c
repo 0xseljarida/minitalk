@@ -1,72 +1,68 @@
-#include <signal.h>
-#include <unistd.h>
-#include "Libft/libft.h"
+#include "minitalk.h"
 
-char	*put_binary(int	num)
+int	g_reseived;
+
+static void	handler(int signum)
 {
-	int	i;
-	char	*bin;
+	static int	i;
 
-	i = 0;
-	bin = ft_calloc(9, 1); 
-	while (i < 8)
-		bin[i++] = '0';
-	i = 0;
-	if (num < 0)
+	if (signum == SIGUSR1)
 	{
-		bin[7] = '1';
-		num = 128 + num;
+		printf("Signal %d has been reseived\n", ++i);
+		g_reseived = 1;
 	}
-	while (num)
-	{
-		bin[i] = num % 2 + '0';
-		i++;
-		num = num / 2 ;
-	}
-	return bin;
 }
 
-char	*handler(char *str)
+static void	server_responding(void)
 {
 	int	i;
-	char	*bin_string;
 
-	bin_string = malloc(sizeof(char) * ft_strlen(str) + 1);
-	bin_string[0] = 0;
 	i = 0;
-	while (str[i])
+	while (g_reseived == 0)
 	{
-		bin_string = ft_strjoin(bin_string,put_binary(str[i]));
 		i++;
+		usleep(100);
+		if (i == 1000)
+		{
+			printf("Error : Server not responding, check the Server PID !\n");
+			exit(1);
+		}
 	}
-	return bin_string;
 }
-#include <stdio.h>
+
+static void	send_char_per_bit(char byte, int pid)
+{
+	int			bit;
+
+	bit = 8;
+	while (--bit >= 0)
+	{
+		g_reseived = 0;
+		if ((byte >> bit) & 1)
+			kill(pid, SIGUSR1);
+		else
+			kill(pid, SIGUSR2);
+		server_responding();
+	}
+}
+
 int	main(int ac, char **av)
 {
-	struct sigaction	sa;
 	int					pid;
 	int					i;
+	struct sigaction	sa;
 
 	if (ac != 3)
 		return (printf("./<file.exe> <PID> <string> !!!!!!\n"));
-	sa.sa_sigaction = handler;
-	sa.sa_flags = SA_SIGINFO;
-	sigemptyset(&sa.sa_mask);
 	pid = ft_atoi(av[1]);
+	if (!pid)
+		return (printf("PID not valid"));
+	sa.sa_handler = handler;
+	sa.sa_flags = 0;
+	sigemptyset(&sa.sa_mask);
+	if (sigaction(SIGUSR1, &sa, NULL) == -1)
+		return (printf("Error!\n"));
 	i = 0;
-	while(av[2][i])
-	{
-		if (3)
-		{
-			kill(pid, SIGUSR1);
-		}
-		else
-		{
-			kill(pid, SIGUSR2);
-		}
-		usleep(800);
-		i++;
-	}
-	free(bin);
-} 
+	while (av[2][i])
+		send_char_per_bit(av[2][i++], pid);
+}
