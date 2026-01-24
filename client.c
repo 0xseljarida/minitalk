@@ -36,11 +36,19 @@ static void	send_char_per_bit(char byte, int pid)
 		if ((byte >> bit) & 1)
 		{
 			if (kill(pid, SIGUSR1) == -1)
+			{
+				ft_printf("Error: Server not responding, PID??");
 				exit(1);
+			}
 		}
 		else
+		{
 			if (kill(pid, SIGUSR2) == -1)
+			{
+				ft_printf("Error: Server not responding, PID??");
 				exit(1);
+			}
+		}
 		server_responding();
 	}
 }

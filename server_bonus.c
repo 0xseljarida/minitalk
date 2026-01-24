@@ -23,7 +23,10 @@ void	handler(int signum, siginfo_t *info, void *context)
 		c = 0;
 	}
 	if (kill(info->si_pid, SIGUSR1) == -1)
+	{
+		ft_printf("Error: Server not responding, PID??");
 		exit(1);
+	}
 }
 
 int	main(void)

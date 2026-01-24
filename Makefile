@@ -31,9 +31,9 @@ $(SERVER_BONUS): server_bonus.o
 $(CLIENT_BONUS): client_bonus.o
 	$(CC) $(CFLAGS) client_bonus.o $(LIB) -o $(CLIENT_BONUS)
 	
-bonus: $(CLIENT_BONUS) $(SERVER_BONUS)
+bonus: $(LIB) $(CLIENT_BONUS) $(SERVER_BONUS)
 
-$(LIB): $(SRCF_FT_PRINTF) $(LIBFT_FILES) $(HEADER_FILES)
+$(LIB): $(SRCF_FT_PRINTF) $(LIBFT_FILES)
 	$(MAKE) -C $(LIB_DIR)
 
 clean:
