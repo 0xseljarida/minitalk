@@ -67,7 +67,7 @@ int	main(int ac, char **av)
 	struct sigaction	sa;
 
 	if (ac != 3)
-		return (ft_printf("./<file.exe> <PID> <string> !!!!!!\n"));
+		return (ft_printf("Usage: ./client_bonus <PID> <message>\n"));
 	pid = ft_atoi(av[1]);
 	if (!pid)
 		return (ft_printf("PID not valid"));
